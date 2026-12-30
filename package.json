@@ -5,7 +5,8 @@
   "scripts": {
     "lint": "eslint frontend && prettier --check frontend",
     "check": "vue-tsc --noEmit",
-    "build": "vite build frontend --outDir ../public/ui --emptyOutDir --base /ui/"
+    "build": "vite build frontend --outDir ../public/ui --emptyOutDir --base /ui/",
+    "test": "node --test frontend/*.test.ts"
   },
   "dependencies": {
     "@lucide/vue": "1.97.0",
