@@ -53,6 +53,7 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
+      - run: npm run build:demo
       - run: php artisan migrate --seed --force
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run e2e
@@ -61,3 +62,23 @@ jobs:
           cp .env .env.compose
           DB_PASSWORD="$(openssl rand -hex 24)" docker compose --env-file .env.compose config --quiet
           kubectl kustomize deploy/kubernetes > /dev/null
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push'
+        with:
+          path: demo
+
+  publish:
+    if: github.event_name == 'push'
+    needs: verify
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    concurrency: pages
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
