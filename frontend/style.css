@@ -486,3 +486,64 @@ fieldset :disabled {
     column-gap: 3px;
   }
 }
+
+.ts-button {
+  width: 100%;
+  background: var(--blue);
+  color: white;
+  margin-top: 20px;
+  padding: 14px;
+  font-weight: 660;
+  border-color: var(--blue);
+}
+.ts-button:hover:not(:disabled, [aria-pressed='true']) {
+  background: #113e99;
+  color: white;
+}
+.ts-button:disabled {
+  opacity: 0.65;
+}
+.details .note {
+  font-size: 13px;
+  text-align: center;
+  margin-top: 12px;
+}
+.reservations,
+.success,
+[role='alert'] {
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.reservations,
+.success {
+  background: #e2f5ee;
+  color: #13543b;
+}
+[role='alert'] {
+  background: #ffefde;
+}
+.notice:focus {
+  outline: 0;
+}
+.reservation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 15px;
+}
+.reservation strong {
+  margin-right: 8px;
+}
+.reservation button,
+[role='alert'] button {
+  padding: 7px 10px;
+  font-size: 14px;
+}
+.reservation .cancel {
+  color: #992302;
+  margin-left: 5px;
+}
