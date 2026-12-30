@@ -3,6 +3,7 @@ WORKDIR /source
 COPY package*.json ./
 RUN npm ci
 COPY frontend frontend
+COPY database/workshop.json database/workshop.json
 COPY tsconfig.json ./
 RUN npm run build
 

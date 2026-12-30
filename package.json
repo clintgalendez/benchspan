@@ -7,7 +7,8 @@
     "check": "vue-tsc --noEmit",
     "build": "vite build frontend --outDir ../public/ui --emptyOutDir --base /ui/",
     "test": "node --test frontend/*.test.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:demo": "vite build frontend --mode demo --outDir ../demo --emptyOutDir --base ./"
   },
   "dependencies": {
     "@lucide/vue": "1.97.0",
