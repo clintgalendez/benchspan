@@ -1,0 +1,52 @@
+x-app: &app
+    image: benchspan:local
+    build: .
+    env_file: .env.compose
+    environment:
+        APP_ENV: production
+        DB_HOST: mysql
+        REDIS_HOST: redis
+services:
+    mysql:
+        image: mysql:9.7.4
+        environment:
+            MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
+            MYSQL_USER: benchspan
+            MYSQL_PASSWORD: ${DB_PASSWORD:?Run ./bin/start first}
+            MYSQL_DATABASE: benchspan
+        volumes:
+            - workshop:/var/lib/mysql
+        healthcheck:
+            test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u benchspan -e "SELECT 1" benchspan']
+            interval: 3s
+            timeout: 5s
+            retries: 30
+    redis:
+        image: redis:8-alpine
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 2s
+            timeout: 3s
+            retries: 15
+    setup:
+        <<: *app
+        command: ['php', 'artisan', 'migrate', '--force', '--seed']
+        depends_on:
+            mysql:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+    web:
+        <<: *app
+        ports:
+            - '127.0.0.1:${BENCHSPAN_PORT:-8000}:8080'
+        depends_on:
+            setup:
+                condition: service_completed_successfully
+        healthcheck:
+            test: ['CMD', 'php', '-r', "exit(file_get_contents('http://127.0.0.1:8080/ready') ? 0 : 1);"]
+            interval: 5s
+            timeout: 4s
+            retries: 15
+volumes:
+    workshop:
