@@ -547,3 +547,21 @@ fieldset :disabled {
   color: #992302;
   margin-left: 5px;
 }
+.demo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  gap: 8px;
+  font-size: 14px;
+  color: #264865;
+  border-bottom: 1px solid var(--line);
+}
+.demo button {
+  flex-shrink: 0;
+  font-size: 14px;
+  padding: 8px 12px;
+}
+.demo + .heading {
+  margin-top: 24px;
+}

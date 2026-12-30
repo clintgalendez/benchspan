@@ -3,9 +3,14 @@ import { computed, onMounted, ref, nextTick } from 'vue'
 import { Blocks, RefreshCw, Clock3, Plus, Check, CalendarDays, ArrowUp } from '@lucide/vue'
 import MachineDrawing from './MachineDrawing.vue'
 import { available, dateLabel, time, type Machine, type Schedule } from './schedule'
-import { load, save, BookingError } from './api'
+import * as api from './api'
+import * as demo from './demo'
+
 import './font.css'
 import './style.css'
+
+const isDemo = import.meta.env.MODE === 'demo'
+const { load, save } = isDemo ? demo : api
 
 const schedule = ref<Schedule>()
 const selected = ref<Machine>()
@@ -76,9 +81,9 @@ async function submit(booking?: string) {
     message.value = booking ? 'Reservation released.' : 'Reservation saved.'
   } catch (e) {
     pending.value = false
-    if (e instanceof BookingError && e.status === 409) await refresh(board.day)
+    if (e instanceof api.BookingError && e.status === 409) await refresh(board.day)
     error.value =
-      e instanceof BookingError
+      e instanceof api.BookingError
         ? e.message
         : 'Could not confirm the change. Refresh to check your bookings.'
   }
@@ -115,6 +120,12 @@ async function refresh(day?: string) {
   }
 }
 
+function resetDemo() {
+  demo.reset()
+  selected.value = undefined
+  refresh()
+}
+
 onMounted(() => refresh())
 </script>
 
@@ -126,6 +137,10 @@ onMounted(() => refresh())
     </div>
   </header>
   <main class="wrap">
+    <div v-if="isDemo" class="demo">
+      <span><b>Interactive demo</b> · Bookings stay in this tab.</span>
+      <button :disabled="pending" @click="resetDemo">Reset demo</button>
+    </div>
     <div class="heading">
       <div>
         <h1>Workshop schedule</h1>
