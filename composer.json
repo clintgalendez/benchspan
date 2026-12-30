@@ -35,7 +35,7 @@
         "check": [
             "@composer validate --strict",
             "pint --test",
-            "phpstan analyse --no-progress",
+            "phpstan analyse --no-progress --memory-limit=512M",
             "phpunit"
         ]
     },

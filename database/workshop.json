@@ -1,0 +1,77 @@
+[
+  {
+    "code": "LC-01",
+    "name": "Laser cutter",
+    "detail": "CO₂ · 80 W",
+    "hours": [
+      [
+        9,
+        2
+      ],
+      [
+        14,
+        1
+      ]
+    ]
+  },
+  {
+    "code": "PR-02",
+    "name": "3D printer",
+    "detail": "FDM · 250 mm",
+    "hours": [
+      [
+        11,
+        3
+      ],
+      [
+        16,
+        2
+      ]
+    ]
+  },
+  {
+    "code": "CN-03",
+    "name": "CNC router",
+    "detail": "3-axis · 1,200 mm",
+    "hours": [
+      [
+        10,
+        2
+      ],
+      [
+        15,
+        2
+      ]
+    ]
+  },
+  {
+    "code": "DP-04",
+    "name": "Drill press",
+    "detail": "Bench · 16 mm",
+    "hours": [
+      [
+        13,
+        2
+      ]
+    ]
+  },
+  {
+    "code": "VS-05",
+    "name": "Vinyl cutter",
+    "detail": "Roll · 600 mm",
+    "hours": [
+      [
+        9,
+        1
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        16,
+        1
+      ]
+    ]
+  }
+]
