@@ -3,7 +3,7 @@ import { computed, onMounted, ref, nextTick } from 'vue'
 import { Blocks, RefreshCw, Clock3, Plus, Check, CalendarDays, ArrowUp } from '@lucide/vue'
 import MachineDrawing from './MachineDrawing.vue'
 import { available, dateLabel, time, type Machine, type Schedule } from './schedule'
-import { load } from './api'
+import { load, save, BookingError } from './api'
 import './font.css'
 import './style.css'
 
@@ -14,7 +14,7 @@ const duration = ref(1)
 const pending = ref(false)
 const error = ref('')
 const inspector = ref<HTMLElement>()
-let origin: HTMLButtonElement | null = null
+const origin = ref<HTMLButtonElement | null>(null)
 function firstSlot() {
   return document.querySelector<HTMLButtonElement>('.slot:enabled')
 }
@@ -38,15 +38,59 @@ function choose(machine: Machine, hour: number, event?: MouseEvent) {
   selected.value = machine
   start.value = hour
   duration.value = 1
-  origin = event?.currentTarget as HTMLButtonElement | null
+  origin.value = event?.currentTarget as HTMLButtonElement | null
   if (event && window.matchMedia('(max-width: 960px)').matches) {
     nextTick(() => inspector.value?.focus())
   }
 }
 
+const message = ref('')
+const confirming = ref('')
+const notice = ref<HTMLElement>()
+const mine = computed(
+  () =>
+    schedule.value?.machines.flatMap((machine) =>
+      machine.mine.map((item) => ({ ...item, name: machine.name })),
+    ) ?? [],
+)
+
+async function submit(booking?: string) {
+  const board = schedule.value
+  if (!board || pending.value || (!booking && !selected.value)) return
+  pending.value = true
+  error.value = ''
+  message.value = ''
+  confirming.value = ''
+  try {
+    await save(
+      board.csrf,
+      booking ?? {
+        machine: selected.value!.code,
+        day: board.day,
+        start: start.value,
+        hours: duration.value,
+      },
+    )
+    pending.value = false
+    await refresh(board.day)
+    message.value = booking ? 'Reservation released.' : 'Reservation saved.'
+  } catch (e) {
+    pending.value = false
+    if (e instanceof BookingError && e.status === 409) await refresh(board.day)
+    error.value =
+      e instanceof BookingError
+        ? e.message
+        : 'Could not confirm the change. Refresh to check your bookings.'
+  }
+  await nextTick()
+  notice.value?.focus()
+}
+
 async function refresh(day?: string) {
   if (pending.value) return
   pending.value = true
+  confirming.value = ''
+  message.value = ''
   error.value = ''
   try {
     const data = await load(day)
@@ -91,7 +135,12 @@ onMounted(() => refresh())
         <RefreshCw :size="16" aria-hidden="true" /> Refresh
       </button>
     </div>
-    <div v-if="error" role="alert">{{ error }} <button @click="refresh()">Reload week</button></div>
+    <div ref="notice" tabindex="-1" class="notice">
+      <div v-if="message" role="status" class="success">{{ message }}</div>
+      <div v-if="error" role="alert">
+        {{ error }} <button @click="refresh()">Reload week</button>
+      </div>
+    </div>
     <p v-if="!schedule && pending" role="status">Loading the workshop…</p>
     <div v-if="schedule" class="workspace" :aria-busy="pending">
       <section aria-label="Availability">
@@ -108,6 +157,31 @@ onMounted(() => refresh())
             <strong>{{ dateLabel(day, { day: 'numeric', month: 'short' }) }}</strong>
           </button>
         </nav>
+        <section v-if="mine.length" class="reservations" aria-label="Your reservations">
+          <h2>
+            Your reservations for {{ dateLabel(schedule.day, { day: 'numeric', month: 'short' }) }}
+          </h2>
+          <div v-for="item in mine" :key="item.booking" class="reservation">
+            <div>
+              <strong>{{ item.name }}</strong> {{ time(item.start) }} –
+              {{ time(item.start + item.hours) }} UTC
+            </div>
+            <div v-if="confirming === item.booking">
+              <button :disabled="pending" @click="confirming = ''">Keep</button>
+              <button class="cancel" :disabled="pending" @click="submit(item.booking)">
+                Release time
+              </button>
+            </div>
+            <button
+              v-else
+              :aria-label="'Cancel ' + item.name + ' at ' + time(item.start)"
+              :disabled="pending"
+              @click="confirming = item.booking"
+            >
+              Cancel
+            </button>
+          </div>
+        </section>
         <div class="board">
           <div class="row ruler" aria-hidden="true">
             <span>Equipment</span><span v-for="h in hours" :key="h">{{ time(h) }}</span>
@@ -183,6 +257,8 @@ onMounted(() => refresh())
                 {{ n }} {{ n === 1 ? 'hour' : 'hours' }}
               </button>
             </fieldset>
+            <button class="ts-button" :disabled="pending" @click="submit()">Reserve machine</button>
+            <p class="note">Manage bookings in this browser session.</p>
             <button class="back" @click="(origin ?? firstSlot())?.focus()">
               <ArrowUp :size="16" aria-hidden="true" /> Back to schedule
             </button>

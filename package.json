@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "lint": "eslint frontend && prettier --check frontend",
+    "lint": "eslint frontend e2e playwright.config.ts && prettier --check frontend e2e playwright.config.ts",
     "check": "vue-tsc --noEmit",
     "build": "vite build frontend --outDir ../public/ui --emptyOutDir --base /ui/",
-    "test": "node --test frontend/*.test.ts"
+    "test": "node --test frontend/*.test.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@lucide/vue": "1.97.0",
