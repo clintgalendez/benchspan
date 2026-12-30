@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: benchspan
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: benchspan
+  template:
+    metadata:
+      labels:
+        app: benchspan
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 33
+        runAsGroup: 33
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: benchspan:local
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - secretRef:
+                name: benchspan-runtime
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ['ALL']
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: '1'
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /up
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            timeoutSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: benchspan
+spec:
+  selector:
+    app: benchspan
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
